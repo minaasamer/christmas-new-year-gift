@@ -1,0 +1,857 @@
+
+/* ========================================
+   1. ROOT VARIABLES & RESET
+======================================== */
+
+:root {
+  --night: #050b1f;
+  --navy: #12275a;
+  --ice: #dbeaff;
+  --gold: #f4cf79;
+  --gold2: #c99a3b;
+  --berry: #d14461;
+  --pine: #1f7a58;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+
+/* ========================================
+   2. BODY & GLOBAL STYLES
+======================================== */
+
+body {
+  font-family: 'Playfair Display', Georgia, serif;
+  color: var(--ice);
+  overflow-x: hidden;
+
+  background:
+    radial-gradient(ellipse 80% 40% at 20% 0, rgba(60,200,170,.22), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 90% 10%, rgba(150,90,230,.22), transparent 70%),
+    linear-gradient(#050b1f, #0d1f4d 55%, #1b3b70);
+
+  background-attachment: fixed;
+}
+
+.script {
+  font-family: 'Great Vibes', cursive;
+  font-weight: 400;
+}
+
+
+/* ========================================
+   3. CANVASES
+======================================== */
+
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#snow {
+  z-index: 0;
+}
+
+#fw {
+  z-index: 30;
+}
+
+
+/* ========================================
+   4. PASSWORD GATE
+======================================== */
+
+#gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 18px;
+  padding: 20px;
+
+  background: inherit;
+  background-attachment: fixed;
+
+  transition: opacity .9s;
+}
+
+#gate h2 {
+  font-size: 42px;
+  text-align: center;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(244,207,121,.5);
+}
+
+
+/* Globe Stage */
+
+#stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: min(270px,72vw);
+  margin: auto;
+}
+
+#globe {
+  position: relative;
+
+  width: min(270px,72vw);
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+  overflow: hidden;
+
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255,255,255,.6), transparent 20%),
+    radial-gradient(circle at 50% 65%, #24509a, #0a1a44 78%);
+
+  border: 2px solid rgba(255,255,255,.4);
+
+  box-shadow:
+    0 0 40px rgba(120,170,255,.45),
+    inset 0 -20px 40px rgba(0,0,0,.45);
+}
+
+#globe svg {
+  position: absolute;
+  left: 25%;
+  bottom: 6%;
+  width: 50%;
+}
+
+#globe i {
+  position: absolute;
+
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+  background: #fff;
+  opacity: .85;
+
+  animation: fall 3.2s linear infinite;
+}
+
+#base {
+  width: 62%;
+  height: 42px;
+
+  margin-top: -14px;
+
+  border-radius: 8px 8px 22px 22px;
+
+  background: linear-gradient(#e9c36c,#a97a22);
+
+  box-shadow: 0 12px 22px rgba(0,0,0,.5);
+}
+
+
+/* Password Form */
+
+#pw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+  margin-bottom: 81px;
+}
+
+#pw input {
+  width: 190px;
+  padding: 12px 14px;
+
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.35);
+
+  background: rgba(255,255,255,.1);
+  color: #fff;
+
+  font: 600 24px 'Playfair Display',serif;
+  text-align: center;
+  letter-spacing: 8px;
+
+  outline: none;
+  backdrop-filter: blur(6px);
+}
+
+#pw input:focus-visible {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+
+#pw button {
+  padding: 10px 40px;
+
+  border-radius: 14px;
+  border: 0;
+
+  background: linear-gradient(#f7dc92,#c99a3b);
+  color: #2a1c05;
+
+  font: 700 18px 'Playfair Display',serif;
+  cursor: pointer;
+
+  box-shadow: 0 4px 0 #85601a;
+}
+
+#pw button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #85601a;
+}
+
+#hint {
+  min-height: 22px;
+  color: #ffb3c1;
+  font-style: italic;
+}
+
+
+/* Gate States */
+
+#gate.open #stage {
+  animation: pop 1.9s ease-in forwards;
+}
+
+#gate.bad #stage {
+  animation: sh .4s;
+}
+
+#gate.open #pw,
+#gate.open h2 {
+  opacity: 0;
+  transition: opacity .5s;
+}
+
+#gate.fade {
+  opacity: 0;
+}
+
+
+/* ========================================
+   5. MAIN CONTENT
+======================================== */
+
+main {
+  position: relative;
+  z-index: 1;
+
+  max-width: 520px;
+  margin: 0 auto;
+
+  padding:
+    calc(30px + env(safe-area-inset-top,0px))
+    18px
+    calc(70px + env(safe-area-inset-bottom,0px));
+
+  display: none;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 64px;
+}
+
+main.show {
+  display: flex;
+  animation: fin 1.4s;
+}
+
+
+/* Shared Images */
+
+.ph {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  display: block;
+
+  background: #2a3d6b;
+}
+
+
+/* Reveal Animation */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+
+  transition: opacity .9s, transform .9s;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ========================================
+   6. CHRISTMAS TREE
+======================================== */
+
+.tree {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 832/1248;
+
+  filter: drop-shadow(0 20px 30px rgba(0,0,0,.45));
+}
+
+.tree > img.bg {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Photo Ornaments */
+
+.orn {
+  position: absolute;
+
+  width: 13.5%;
+  aspect-ratio: 1;
+
+  transform: translate(-50%,-50%);
+  transform-origin: 50% -20%;
+
+  border-radius: 50%;
+  border: 3px solid var(--gold);
+
+  box-shadow:
+    0 4px 10px rgba(0,0,0,.55),
+    0 0 14px rgba(244,207,121,.6);
+
+  animation: sway 4s ease-in-out infinite;
+}
+
+.orn .ph {
+  border-radius: 50%;
+}
+
+.orn::before {
+  content: "";
+
+  position: absolute;
+  left: 38%;
+  top: -9px;
+
+  width: 24%;
+  height: 9px;
+
+  background: var(--gold2);
+  border-radius: 3px 3px 0 0;
+}
+
+.orn:nth-child(even) {
+  animation-delay: -1.6s;
+}
+
+
+/* ========================================
+   7. LETTER SECTION
+======================================== */
+
+.letter {
+  position: relative;
+
+  width: 100%;
+  padding: 110px 28px 0px;
+
+  text-align: center;
+
+  border-radius: 22px;
+
+  background: linear-gradient(
+    160deg,
+    rgba(255,255,255,.14),
+    rgba(255,255,255,.05)
+  );
+
+  border: 1px solid rgba(244,207,121,.55);
+
+  box-shadow:
+    0 20px 40px rgba(0,0,0,.4),
+    inset 0 0 0 6px rgba(5,11,31,.35);
+
+  backdrop-filter: blur(8px);
+}
+
+
+/* Letter Decoration */
+
+.bowtop {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: min(310px,84%);
+
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.5));
+}
+
+
+/* Letter Heading */
+
+.letter h1 {
+  font-size: 54px;
+  color: var(--gold);
+
+  margin-bottom: 14px;
+  line-height: 1.1;
+}
+
+
+/* Letter Text */
+
+.letter p {
+  font-size: 18px;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+
+/* Santa Image */
+
+.letter .santa {
+  display: block;
+
+  width: calc(100% + 56px);
+  max-width: none;
+
+  margin: 22px -28px -26px;
+
+  filter: drop-shadow(0 8px 10px rgba(0,0,0,.4));
+}
+
+
+/* ========================================
+   8. MUSIC PLAYER
+======================================== */
+
+.song {
+  text-align: center;
+}
+
+.song h2 {
+  font-size: 40px;
+  color: var(--gold);
+
+  margin-bottom: 20px;
+}
+
+
+/* Play Button */
+
+#play {
+  width: 130px;
+  height: 130px;
+
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+
+  background:
+    linear-gradient(rgba(5,11,31,.35),rgba(5,11,31,.35)),
+    url(photos/song.jpg) center/cover no-repeat;
+
+  color: var(--gold);
+  text-shadow: 0 2px 8px rgba(0,0,0,.8);
+
+  font-size: 42px;
+  cursor: pointer;
+
+  position: relative;
+
+  box-shadow: 0 0 30px rgba(244,207,121,.35);
+}
+
+
+/* Music Button Rings */
+
+#play::before,
+#play::after {
+  content: "";
+
+  position: absolute;
+  inset: -12px;
+
+  border-radius: 50%;
+  border: 1px solid rgba(244,207,121,.5);
+
+  opacity: 0;
+}
+
+#play.on::before {
+  animation: ring 2s infinite;
+}
+
+#play.on::after {
+  animation: ring 2s 1s infinite;
+}
+
+
+/* Equalizer */
+
+.eq {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+
+  gap: 5px;
+  height: 34px;
+  margin-top: 22px;
+}
+
+.eq b {
+  width: 6px;
+  height: 6px;
+
+  border-radius: 3px;
+  background: var(--gold);
+
+  transition: height .3s;
+}
+
+.eq.on b {
+  animation: eq 1s ease-in-out infinite;
+}
+
+.eq b:nth-child(2) {
+  animation-delay: .2s !important;
+}
+
+.eq b:nth-child(3) {
+  animation-delay: .4s !important;
+}
+
+.eq b:nth-child(4) {
+  animation-delay: .1s !important;
+}
+
+.eq b:nth-child(5) {
+  animation-delay: .3s !important;
+}
+
+
+/* ========================================
+   9. MONTHS TIMELINE
+======================================== */
+
+.tl {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 36px;
+}
+
+.mo {
+  width: 94%;
+  text-align: center;
+}
+
+
+/* Month Title */
+
+.mo .tag {
+  display: inline-block;
+
+  padding: 2px 24px 8px;
+  margin-bottom: 6px;
+
+  border-radius: 30px;
+
+  background: rgba(13,31,77,.85);
+  border: 1px solid var(--gold);
+
+  font-size: 32px;
+  color: var(--gold);
+}
+
+
+/* Photo Frame */
+
+.frame {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 900/1400;
+
+  filter: drop-shadow(0 14px 22px rgba(0,0,0,.45));
+}
+
+.frame .ph {
+  position: absolute;
+
+  left: 5%;
+  top: 5%;
+
+  width: 92%;
+  height: 90%;
+
+  border-radius: 18px;
+}
+
+.frame::after {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  background: url(assets/cloud-frame.webp) center/100% 100% no-repeat;
+
+  pointer-events: none;
+}
+
+
+/* ========================================
+   10. SANTA SLEIGH
+======================================== */
+
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#sleigh {
+  position: absolute;
+
+  left: 0;
+  top: 12vh;
+
+  width: min(380px,78vw);
+
+  animation: fly 14s linear infinite;
+
+  filter: drop-shadow(0 0 18px rgba(255,230,160,.45));
+}
+
+#sleigh img {
+  display: block;
+  width: 100%;
+
+  animation: bob 3s ease-in-out infinite;
+}
+
+
+/* ========================================
+   11. FINAL SECTION
+======================================== */
+
+.final {
+  position: relative;
+
+  width: 100%;
+  padding: 44px 26px;
+
+  text-align: center;
+
+  border-radius: 26px;
+  border: 1px solid rgba(244,207,121,.55);
+
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(244,207,121,.25), transparent 65%),
+    rgba(255,255,255,.06);
+}
+
+
+/* Final Year */
+
+.final .yr {
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1;
+
+  background: linear-gradient(#fff3c9,#e5b650);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+
+  filter: drop-shadow(0 0 16px rgba(244,207,121,.5));
+}
+
+
+/* Final Message */
+
+.final p {
+  font-size: 20px;
+  font-style: italic;
+  line-height: 1.6;
+
+  margin: 18px 0 24px;
+}
+
+
+/* Final Button */
+
+.final button {
+  padding: 11px 30px;
+
+  border-radius: 30px;
+  border: 1px solid var(--gold);
+
+  background: transparent;
+  color: var(--gold);
+
+  font: 600 17px 'Playfair Display',serif;
+
+  cursor: pointer;
+}
+
+.final button:active {
+  background: rgba(244,207,121,.2);
+}
+
+
+/* ========================================
+   12. ANIMATIONS
+======================================== */
+
+/* Globe Snow */
+
+@keyframes fall {
+  from {
+    transform: translateY(-10px);
+  }
+
+  to {
+    transform: translateY(290px);
+  }
+}
+
+
+/* Globe Opening */
+
+@keyframes pop {
+  0% {
+    transform: none;
+  }
+
+  15% {
+    transform: rotate(-6deg);
+  }
+
+  30% {
+    transform: rotate(6deg);
+  }
+
+  45% {
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+
+/* Wrong Password */
+
+@keyframes sh {
+  25% {
+    transform: translateX(-10px);
+  }
+
+  75% {
+    transform: translateX(10px);
+  }
+}
+
+
+/* Main Reveal */
+
+@keyframes fin {
+  from {
+    opacity: 0;
+  }
+}
+
+
+/* Tree Ornaments */
+
+@keyframes sway {
+  50% {
+    transform: translate(-50%,-50%) rotate(5deg);
+  }
+}
+
+
+/* Music Rings */
+
+@keyframes ring {
+  from {
+    transform: scale(.9);
+    opacity: .8;
+  }
+
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+
+/* Equalizer Movement */
+
+@keyframes eq {
+  50% {
+    height: 32px;
+  }
+}
+
+
+/* Sleigh Movement */
+
+@keyframes fly {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 10%));
+  }
+}
+
+
+/* Sleigh Floating */
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-16px) rotate(2deg);
+  }
+}
